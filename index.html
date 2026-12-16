@@ -152,9 +152,9 @@ textarea{min-height:90px;resize:vertical}
 .lemon.done{transform:scale(.8);opacity:.35;box-shadow:none;animation:none}
 .lemonSay{text-align:center;font-family:"Baloo 2";font-weight:800;font-size:22px;color:#b08400;min-height:30px}
 .timer{text-align:center;font-weight:800;color:#5a6787}
-.opts.troll{position:relative;height:230px;display:block}
+.opts.troll{position:relative;height:300px;display:block}
 .opts.troll .opt{position:absolute;width:46%;transition:left .25s cubic-bezier(.3,1.6,.5,1),top .25s cubic-bezier(.3,1.6,.5,1),transform .25s}
-.opts.troll .opt[data-v="ella"]{left:0;top:10px}
+.opts.troll .opt[data-v="ella"]{left:0;top:10px;z-index:3}
 .opts.troll .opt[data-v="el"]{left:54%;top:10px}
 .glowYo{border-color:var(--rosa)!important;box-shadow:0 0 0 4px rgba(255,126,182,.35),0 0 24px rgba(255,126,182,.6);animation:pulse 1.2s infinite!important}
 
@@ -670,9 +670,14 @@ function trollAntonio(btn, yo){
   const huir = e => {
     e.preventDefault(); e.stopPropagation(); n++;
     const W = box.clientWidth - btn.offsetWidth, H = box.clientHeight - btn.offsetHeight;
+    // nunca encima del botón de Esther (ni pegado a él) y lejos de donde estaba
+    const yl = yo.offsetLeft - 12, yt = yo.offsetTop - 12, yr = yo.offsetLeft + yo.offsetWidth + 12, yb = yo.offsetTop + yo.offsetHeight + 12;
+    const bw = btn.offsetWidth, bh = btn.offsetHeight;
+    const pisa = (x,y) => x < yr && x + bw > yl && y < yb && y + bh > yt;
     let x, y, tries = 0;
     do { x = Math.random()*W; y = Math.random()*H; tries++; }
-    while(tries < 20 && Math.abs(x - btn.offsetLeft) < 60 && Math.abs(y - btn.offsetTop) < 40);
+    while(tries < 80 && (pisa(x,y) || (Math.abs(x - btn.offsetLeft) < 60 && Math.abs(y - btn.offsetTop) < 40)));
+    if(pisa(x,y)){ x = W; y = H; }
     btn.style.left = x + "px"; btn.style.top = y + "px";
     btn.style.transform = `rotate(${(Math.random()*40-20).toFixed(0)}deg) scale(${Math.max(.6, 1 - n*.06).toFixed(2)})`;
     btn.querySelector("span:last-child").innerHTML = textos[n % textos.length] + `<br><small>${esc(CONFIG.firma)}</small>`;
@@ -833,7 +838,7 @@ function resumen(){
     <ul class="sum">${items.map(([k,v])=>`<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join("")}</ul>
     <div class="shotBox" id="shotBox"><div class="shotIco">📸</div>
       <div><b>¡Antes de enviar, haz una captura de esta pantalla!</b><br>
-      <small>Por si el correo intergaláctico sufre interferencias 🛸. En iPhone: botón lateral + subir volumen a la vez.</small></div></div>
+      <small>Por si el correo intergaláctico sufre interferencias 🛸</small></div></div>
     <button class="btn" id="shot">📸 ¡Captura hecha!</button>
     <button class="btn" id="send" hidden>Enviar a Antonio 🚀</button>
     <button class="btn sec" id="redo">Cambiar mis respuestas</button>
